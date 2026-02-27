@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Главная</a></li>
+        <li class="breadcrumb-item active">{{ title }}</li>
+      </ol>
+    </nav>
+
+    <article>
+        <h1 class="mb-4">{{ title }}</h1>
+        <div class="announcement-content">
+            {# Выводим контент, отрендеренный CKEditor #}
+            {{ content|safe }}
+        </div>
+        <hr>
+        <small class="text-muted">Дата публикации: {{ created_at|date:"d.m.Y" }}</small>
+    </article>
+</div>
+{% endblock %}

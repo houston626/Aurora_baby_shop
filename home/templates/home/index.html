@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %} {% block content %}
+<div id="mainCarousel" class="carousel slide shadow rounded overflow-hidden mb-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}" data-bs-interval="5000">
+            <picture>
+                <source srcset="{{ banner.get_image_webp }}" type="image/webp">
+                <img src="{{ banner.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="..." loading="lazy">
+            </picture>
+            <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.4); border-radius: 15px;">
+                <h5>{% if request.LANGUAGE_CODE == 'tk' %}{{ banner.title_tk }}{% else %}{{ banner.title_ru }}{% endif %}</h5>
+                {% if banner.link %}
+                <a href="{{ banner.link }}" class="btn btn-primary btn-sm">{% translate "Подробнее" %}</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<h4 class="mb-3">{% translate "Категории" %}</h4>
+<div class="d-flex overflow-auto pb-3 mb-5 no-scrollbar" style="gap: 20px;">
+    {% for cat in categories %}
+    <div class="text-center" style="min-width: 100px;">
+        <a href="{% url 'category_filter' cat.slug %}" class="text-decoration-none text-dark">
+            <div class="rounded-circle shadow-sm mb-2 mx-auto" style="width: 80px; height: 80px; background: #fff; overflow: hidden; border: 2px solid #ff6b6b;">
+                {% if cat.image %}
+                    <img src="{{ cat.image.url }}" class="img-fluid" style="height: 100%; object-fit: cover;" loading="lazy">
+                {% else %}
+                    <img src="{% static 'img/no-cat.png' %}" class="img-fluid" loading="lazy">
+                {% endif %}
+            </div>
+            <small class="fw-bold">{% if request.LANGUAGE_CODE == 'tk' %}{{ cat.name_tk }}{% else %}{{ cat.name_ru }}{% endif %}</small>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<h4 class="mb-4">{% translate "Распродажа" %} (Sale)</h4>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" id="product-grid">
+    {% for product in page_obj %}
+    <div class="col product-card">
+        <div class="card h-100 shadow-sm border-0 position-relative">
+            {% if product.is_discount %}
+            <span class="position-absolute top-0 start-0 badge bg-danger m-2">-{{ product.discount_percent }}%</span>
+            {% endif %}
+            <a href="{% url 'product_detail' product.sku %}">
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name_ru }}" style="height: 200px; object-fit: cover;">
+            </a>
+            <div class="card-body p-2">
+                <h6 class="card-title text-truncate">
+                    {% if request.LANGUAGE_CODE == 'tk' %}{{ product.name_tk }}{% else %}{{ product.name_ru }}{% endif %}
+                </h6>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-primary">{{ product.price }} {{ CURRENCY }}</span>
+                </div>
+                <a href="{% url 'product_detail' product.sku %}" class="btn btn-outline-primary btn-sm w-100 mt-2">{% translate "Купить" %}</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-5">
+    <button class="btn btn-outline-dark px-5 shadow-sm"
+            id="load-more"
+            {% if not page_obj.has_next %}style="display:none;"{% endif %}>
+        {% translate "Показать еще" %}
+    </button>
+</div>
+
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .product-card { transition: transform 0.2s; }
+    .product-card:hover { transform: translateY(-5px); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const button = document.getElementById('load-more');
+    const grid = document.getElementById('product-grid');
+
+    if (!button) return;
+
+    let page = 2;
+
+    button.addEventListener('click', function() {
+
+        fetch(`?page=${page}`, {
+            headers: {
+                "x-requested-with": "XMLHttpRequest"
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+
+            grid.insertAdjacentHTML('beforeend', data.html);
+
+            if (data.has_next) {
+                page++;
+            } else {
+                button.style.display = "none";
+            }
+
+        })
+        .catch(error => console.log(error));
+    });
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,175 @@
+﻿{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">{% translate "Оформление заказа" %}</h2>
+
+    <div class="row">
+        <div class="col-md-5 order-md-2 mb-4" id="cartSidebar">
+            <h4 class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-primary">{% translate "Ваша корзина" %}</span>
+                <a href="{% url 'clear_cart' %}?next={% url 'order_page' %}"
+                   class="btn btn-sm btn-outline-danger"
+                   data-confirm-text="{% translate 'Очистить корзину?' %}"
+                   onclick="return confirm(this.dataset.confirmText);">
+                    {% translate "Очистить корзину" %}
+                </a>
+            </h4>
+
+            <ul class="list-group mb-3 shadow-sm" id="cart-list">
+                {% for item in cart_items %}
+                <li class="list-group-item d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-grow-1">
+                        <div class="flex-shrink-0">
+                            <a href="{% url 'product_detail' item.product.sku %}">
+                                <picture>
+                                    <source srcset="{{ item.product.get_image_webp }}" type="image/webp">
+                                    <img src="{{ item.product.image.url }}"
+                                         alt="{{ item.product.name_ru }}"
+                                         width="56"
+                                         height="56"
+                                         loading="lazy"
+                                         class="rounded border object-fit-cover">
+                                </picture>
+                            </a>
+                        </div>
+
+                        <div class="lh-sm">
+                            <h6 class="my-0">
+                                {% if request.LANGUAGE_CODE == 'tk' %}{{ item.product.name_tk }}{% else %}{{ item.product.name_ru }}{% endif %}
+                            </h6>
+                            <small class="text-muted d-block">{% translate "Артикул" %}: {{ item.product.sku }}</small>
+                            <small class="text-muted d-block">{% translate "Размер" %}: {{ item.size }} | {% translate "Количество" %}: {{ item.quantity }} {% translate "шт." %}</small>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <div class="text-muted small mb-2">{{ item.total_price }} {{ CURRENCY }}</div>
+                        <a href="{% url 'remove_from_cart' item.product.id %}?next={% url 'order_page' %}"
+                           class="btn btn-danger btn-sm d-inline-flex align-items-center justify-content-center"
+                           style="width:34px; height:34px;"
+                           title="{% translate 'Удалить товар' %}"
+                           aria-label="{% translate 'Удалить товар' %}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm2.5.5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6Zm2 .5a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6Z"/>
+                                <path d="M14 3.5a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9h-.5a1 1 0 1 1 0-2H5V1.5A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5V2h2.5a1 1 0 0 1 1 1.5ZM6 2h4v-.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5V2Zm-2 2.5v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-9H4Z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-center text-muted">{% translate "Корзина пуста" %}</li>
+                {% endfor %}
+
+                <li class="list-group-item d-flex justify-content-between bg-light" id="cart-total-row">
+                    <span>{% translate "Итого" %}</span>
+                    <strong id="cart-total">{{ total_sum }} {{ CURRENCY }}</strong>
+                </li>
+            </ul>
+        </div>
+
+        <div class="col-md-7 order-md-1">
+            <form id="orderForm">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label">{% translate "Имя" %}*</label>
+                        <input type="text" class="form-control" id="firstName" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">{% translate "Фамилия" %}</label>
+                        <input type="text" class="form-control" id="lastName">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{% translate "Адрес доставки" %}*</label>
+                        <input type="text" class="form-control" id="address" placeholder="{% translate 'Улица, дом, квартира' %}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">{% translate "Номер телефона" %}*</label>
+                        <input type="tel" class="form-control" id="phone" placeholder="+993..." required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">{% translate "Доп. номер" %}</label>
+                        <input type="tel" class="form-control" id="phone2">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">{% translate "Пожелание продавцу" %}</label>
+                        <textarea class="form-control" id="notes" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <button class="btn btn-primary btn-lg w-100" type="button" onclick="sendToGoogle()" {% if not cart_items %}disabled{% endif %}>
+                    {% translate "Подтвердить заказ" %}
+                </button>
+            </form>
+
+            <div id="successMsg" class="alert alert-success d-none mt-3">
+                {% translate "Спасибо! Заказ отправлен, дождитесь звонка от продавца." %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sendToGoogle() {
+    let orderDetails = `{% for item in cart_items %}- {{ item.product.sku }} | {{ item.product.name_ru|escapejs }} ({{ item.size|escapejs }}), {{ item.quantity }} шт.\n{% endfor %}\nИТОГО: {{ total_sum }} {{ CURRENCY }}`;
+
+    const firstName = document.getElementById('firstName').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!firstName || !address || !phone) {
+        alert("{% translate 'Пожалуйста, заполните обязательные поля!' %}");
+        return;
+    }
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://docs.google.com/forms/d/e/1FAIpQLScUNiQMbh-CW-eyaAovcd1Ewgcddp8otdzq7Eq7j4gEN9D1eQ/formResponse';
+    form.target = 'hidden_iframe';
+
+    const fields = {
+        'entry.1801705417': orderDetails,
+        'entry.383924807': firstName,
+        'entry.346722208': document.getElementById('lastName').value,
+        'entry.1400031529': address,
+        'entry.143224447': phone,
+        'entry.593590462': document.getElementById('phone2').value,
+        'entry.795142206': document.getElementById('notes').value
+    };
+
+    for (let key in fields) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = fields[key];
+        form.appendChild(input);
+    }
+
+    if (!document.getElementById('hidden_iframe')) {
+        const iframe = document.createElement('iframe');
+        iframe.id = 'hidden_iframe';
+        iframe.name = 'hidden_iframe';
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+
+    fetch("{% url 'clear_cart' %}", {
+        headers: {"x-requested-with": "XMLHttpRequest"}
+    }).then(() => {
+        if (typeof updateCartBadge === 'function') {
+            updateCartBadge();
+        }
+    });
+
+    document.getElementById('orderForm').classList.add('d-none');
+    document.getElementById('successMsg').classList.remove('d-none');
+}
+</script>
+{% endblock %}

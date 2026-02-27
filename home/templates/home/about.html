@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% translate "О нас" %} - Aurora Baby Shop{% endblock %}
+
+{% block content %}
+
+<style>
+.about-section {
+    animation: fadeUp 0.8s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.about-title {
+    font-weight: 700;
+    font-size: 2rem;
+    color: #ff6b6b;
+}
+
+.about-subtitle {
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: #555;
+}
+
+.phone-frame {
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+.gallery-img {
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.gallery-img:hover {
+    transform: scale(1.03);
+}
+</style>
+
+<!-- HERO -->
+<div class="text-center mb-5 about-section">
+
+    <img src="{% static 'images/about/logo.webp' %}" 
+         alt="Aurora Baby Shop"
+         class="img-fluid mb-4"
+         style="max-width:220px;"
+         loading="lazy">
+
+    <h1 class="about-title">
+        {% translate "Товары с Китая в наличии" %}
+    </h1>
+
+    <p class="about-subtitle mt-3">
+        {% translate "Большой ассортимент — аксессуары, праздничные наборы, игрушки и многое другое!" %}
+    </p>
+
+    <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+        <a href="tel:+99364588568" class="btn btn-danger px-4">
+            📞 {% translate "Позвонить" %}
+        </a>
+
+        <a href="https://www.google.com/maps/search/?api=1&query=2011+street+Azadi+Street+72+Aşgabat"
+           target="_blank"
+           class="btn btn-outline-primary px-4">
+            📍 {% translate "Построить маршрут" %}
+        </a>
+    </div>
+
+</div>
+
+<!-- ВИДЕО -->
+<div class="row mb-5 justify-content-center about-section">
+
+    <div class="col-md-5 mb-4">
+        <div class="phone-frame">
+            <video autoplay muted loop playsinline preload="none"
+                   poster="{% static 'videos/about1-poster.webp' %}"
+                   class="w-100">
+                <source src="{% static 'videos/about1.mp4' %}" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <div class="col-md-5 mb-4">
+        <div class="phone-frame">
+            <video autoplay muted loop playsinline preload="none"
+                   poster="{% static 'videos/about2-poster.webp' %}"
+                   class="w-100">
+                <source src="{% static 'videos/about2.mp4' %}" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+</div>
+
+<!-- ГАЛЕРЕЯ -->
+<div class="mb-5 about-section">
+
+    <h2 class="text-center mb-4">
+        {% translate "Наш ассортимент" %}
+    </h2>
+
+    <div class="row g-3">
+
+        {% for i in "12345" %}
+        <div class="col-6 col-md-4">
+            <img src="{% static 'images/about/photo' %}{{ i }}.webp"
+                 class="img-fluid gallery-img"
+                 data-bs-toggle="modal"
+                 data-bs-target="#imageModal"
+                 onclick="showImage(this.src)"
+                 loading="lazy">
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- АДРЕС -->
+<div class="text-center mb-5 about-section">
+
+    <h2 class="mb-3">{% translate "Наш адрес" %}</h2>
+
+    <p class="mb-1">
+        2011 street, Azadi Street 72, Aşgabat, Туркменистан
+    </p>
+
+    <p class="fw-bold">
+        {% translate "Русский базар со стороны Первомайского" %}<br>
+        {% translate "2 этаж, магазин №6" %}
+    </p>
+
+</div>
+
+
+<!-- MODAL -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0">
+      <div class="modal-body p-0">
+        <img id="modalImage" class="img-fluid w-100">
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+function showImage(src) {
+    document.getElementById('modalImage').src = src;
+}
+</script>
+
+{% endblock %}

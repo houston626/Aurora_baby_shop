@@ -1,0 +1,122 @@
+﻿{% extends "base.html" %}
+{% load i18n %} {% block title %}
+{% if request.LANGUAGE_CODE == 'tk' %}{{ product.name_tk }}{% else %}{{ product.name_ru }}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <picture>
+            <source srcset="{{ product.get_image_webp }}" type="image/webp">
+            <img src="{{ product.image.url }}" id="main-img" class="img-fluid rounded shadow-sm" alt="{{ product.name_ru }}" loading="lazy">
+        </picture>
+
+        <div class="row mt-3 g-2">
+        {% for item in gallery %}
+        <div class="col-3">
+            <div class="ratio ratio-1x1"> <picture>
+                <source srcset="{{ item.get_image_webp }}" type="image/webp">
+                <img src="{{ item.image.url }}"
+                     class="img-thumbnail object-fit-cover w-100 h-100"
+                     onclick="changeImage('{{ item.image.url }}')"
+                     style="cursor: pointer;"
+                     loading="lazy">
+            </picture>
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+    </div>
+
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">{% translate "Каталог" %}</a></li>
+            <li class="breadcrumb-item active">{{ product.sku }}</li>
+          </ol>
+        </nav>
+
+        <h1 class="display-5 fw-bold">
+            {% if request.LANGUAGE_CODE == 'tk' %}{{ product.name_tk }}{% else %}{{ product.name_ru }}{% endif %}
+        </h1>
+
+        <p class="text-muted">{% translate "Артикул" %}: {{ product.sku }} | {% translate "Бренд" %}: {{ product.brand.name }}</p>
+
+        <p class="lead">
+            {% if request.LANGUAGE_CODE == 'tk' %}{{ product.description_tk }}{% else %}{{ product.description_ru }}{% endif %}
+        </p>
+
+        <div class="my-4">
+            {% if product.is_discount %}
+                <h2 class="text-danger fw-bold">{{ product.discount_price }} {{ CURRENCY }}
+                    <span class="text-decoration-line-through text-muted fs-4">{{ product.price }} {{ CURRENCY }}</span>
+                </h2>
+            {% else %}
+                <h2 class="fw-bold">{{ product.price }} {{ CURRENCY }}</h2>
+            {% endif %}
+        </div>
+
+        <div class="alert alert-info py-2 mb-3">
+            {% translate "Состав" %}: {{ product.structure|default:"-" }}
+        </div>
+
+        <div id="cart-actions-{{ product.id }}">
+            <button type="button" class="btn btn-primary btn-lg w-100 shadow" onclick="showCounter()">
+                {% translate "Добавить в корзину" %}
+            </button>
+        </div>
+
+        <div id="order-controls" class="d-none mt-3">
+            <div class="d-flex align-items-center gap-2">
+                <input type="number" id="prod-qty" class="form-control" value="1" min="1" style="width: 80px;">
+                <input type="text" id="prod-size" class="form-control" placeholder="{% translate 'Размер' %}" style="flex-grow: 1;">
+                <button class="btn btn-success" onclick="confirmAdd('{{ product.id }}')">
+                    ✓ {% translate "Добавить" %}
+                </button>
+            </div>
+        </div>
+
+        <div id="in-cart-msg" class="alert alert-success d-none mt-3 text-center">
+            {% translate "В корзине" %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    function changeImage(url) {
+        // Меняем URL главного изображения
+        const mainImg = document.getElementById('main-img');
+        mainImg.src = url;
+
+        // Меняем WebP source
+        const picture = mainImg.parentElement;
+        const source = picture.querySelector('source[type="image/webp"]');
+
+        if (source) {
+            // Генерируем WebP URL из JPG URL
+            const webpUrl = url.replace(/\.[^/.]+$/, '.webp');
+            source.srcset = webpUrl;
+        }
+    }
+    function showCounter() {
+    document.querySelector('[onclick="showCounter()"]').classList.add('d-none');
+    document.getElementById('order-controls').classList.remove('d-none');
+}
+
+function confirmAdd(productId) {
+    const qty = document.getElementById('prod-qty').value;
+    const size = document.getElementById('prod-size').value;
+
+    // Отправляем данные на сервер
+    fetch(`/add-to-cart/${productId}/?qty=${qty}&size=${size}`, {
+        headers: {"x-requested-with": "XMLHttpRequest"}
+    })
+    .then(response => {
+        document.getElementById('order-controls').classList.add('d-none');
+        document.getElementById('in-cart-msg').classList.remove('d-none');
+        updateCartBadge();
+    });
+}
+</script>
+{% endblock %}

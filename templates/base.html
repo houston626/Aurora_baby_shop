@@ -1,0 +1,239 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aurora Baby Shop{% endblock %}</title>
+
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <style>
+        body { 
+            background-color: #f8f9fa; 
+            font-family: 'Segoe UI', sans-serif; 
+        }
+
+        .navbar-brand { 
+            font-weight: bold; 
+            color: #ff6b6b !important; 
+        }
+
+        .nav-link { 
+            font-weight: 500; 
+        }
+
+        .category-icon-small { 
+            width: 24px; 
+            height: 24px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            margin-right: 8px; 
+        }
+
+        .product-card {
+            transition: transform 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card {
+            border-radius: 16px;
+        }
+
+        .card-img-top {
+            border-radius: 16px;
+        }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4 sticky-top">
+        <div class="container">
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <a class="navbar-brand mx-auto mx-lg-0" href="/">AURORA</a>
+
+            <div class="d-lg-none">
+                <a href="#" class="btn btn-light position-relative">
+                    🛒
+                </a>
+            </div>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">{% translate "Главная" %}</a>
+                    </li>
+                    <li class="nav-item">
+        <a class="nav-link" href="{% url 'about' %}">
+            {% translate "О нас" %}
+        </a>
+                    </li>
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="catDrop" role="button" data-bs-toggle="dropdown">
+                            {% translate "Категории" %}
+                        </a>
+
+                        <ul class="dropdown-menu shadow border-0">
+                            {% for cat in categories %}
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center"
+                                   href="{% url 'category_filter' cat.slug %}">
+                                    {% if cat.image %}
+                                        <img src="{{ cat.image.url }}" 
+                                             class="category-icon-small"
+                                             loading="lazy">
+                                    {% endif %}
+                                    {% if request.LANGUAGE_CODE == 'tk' %}
+                                        {{ cat.name_tk }}
+                                    {% else %}
+                                        {{ cat.name_ru }}
+                                    {% endif %}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="announcementDrop" role="button" data-bs-toggle="dropdown">
+        📢 {% translate "Объявления" %}
+    </a>
+    <ul class="dropdown-menu shadow border-0" style="min-width: 250px;">
+        {% if announcements %}
+            {% for ann in announcements %}
+            <li>
+                <a class="dropdown-item py-2" href="{% url 'announcement_detail' ann.slug %}">
+                    <div class="fw-bold text-truncate" style="max-width: 220px;">
+                        {% if request.LANGUAGE_CODE == 'tk' %}{{ ann.title_tk }}{% else %}{{ ann.title_ru }}{% endif %}
+                    </div>
+                    <small class="text-muted" style="font-size: 0.75rem;">
+                        {{ ann.created_at|date:"d.m.Y" }}
+                    </small>
+                </a>
+            </li>
+            {% if not forloop.last %}<li><hr class="dropdown-divider"></li>{% endif %}
+            {% endfor %}
+        {% else %}
+            <li><span class="dropdown-item text-muted">{% translate "Нет активных объявлений" %}</span></li>
+        {% endif %}
+    </ul>
+</li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            📞 {% translate "Связаться" %}
+                        </a>
+                        <ul class="dropdown-menu shadow border-0">
+                            <li><a class="dropdown-item" href="tel:+99361234567">📞 +993 61 234567</a></li>
+                            <li><a class="dropdown-item" href="tel:+99365654321">📞 +993 65 654321</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">📸 Instagram</a></li>
+                            <li><a class="dropdown-item" href="#">💬 IMO</a></li>
+                        </ul>
+                    </li>
+                    
+
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm">
+                        <a href="{% url 'set_language' 'ru' %}"
+                           class="btn {% if request.LANGUAGE_CODE == 'ru' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            RU
+                        </a>
+                        <a href="{% url 'set_language' 'tk' %}"
+                           class="btn {% if request.LANGUAGE_CODE == 'tk' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            TK
+                        </a>
+                    </div>
+
+                    <a href="{% url 'order_page' %}" class="btn btn-outline-primary position-relative">
+                        🛒 {% translate "Корзина" %}
+                        <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                             0
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="flex-fill">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-white text-dark py-4 mt-5 border-top">
+        <div class="container text-center">
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+                    <h5>{% translate "Контакты" %}</h5>
+                    <p>+993 (XX) XXXXXX<br>+993 (XX) XXXXXX</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h5>{% translate "Мы в соцсетях" %}</h5>
+                    <a href="#" class="btn btn-outline-danger btn-sm">Instagram</a>
+                    <a href="#" class="btn btn-outline-info btn-sm">IMO</a>
+                </div>
+
+                <div class="col-md-4">
+                    <h5>{% translate "Адрес" %}</h5>
+                    <p>{% translate "Ашхабад, ул. Г. Кулиева (Объездная)" %}</p>
+                </div>
+
+            </div>
+
+            <p class="text-muted mt-3 mb-0">
+                &copy; 2026 Aurora Baby Shop
+            </p>
+        </div>
+    </footer>
+
+
+    <!-- BOOTSTRAP -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <!-- это для пагинации -->
+    <script src="{% static 'js/load_more_paginator.js' %}"></script>
+    <script>
+    function updateCartBadge() {
+        fetch('/cart-count/')
+            .then(res => res.json())
+            .then(data => {
+                const badge = document.getElementById('cart-badge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.innerText = data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            });
+    }
+    // ЗАПУСКАТЬ ТУТ:
+    document.addEventListener('DOMContentLoaded', updateCartBadge);
+</script>
+
+    <!-- БЛОК ДЛЯ СТРАНИЧНЫХ СКРИПТОВ -->
+{% block scripts %}
+{{ block.super }} {# Это потянет скрипт из base.html #} 
+{% endblock %}
+</body>
+</html>

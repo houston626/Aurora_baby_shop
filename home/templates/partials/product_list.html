@@ -1,0 +1,40 @@
+{% with col_class=col_class|default:"col product-card" %}
+{% for product in page_obj %}
+<div class="{{ col_class }}">
+    <div class="card h-100 shadow-sm border-0 position-relative">
+        {% if product.is_discount %}
+        <span class="position-absolute top-0 start-0 badge bg-danger m-2">
+            -{{ product.discount_percent }}%
+        </span>
+        {% endif %}
+
+        <a href="{% url 'product_detail' product.sku %}">
+            <picture>
+                <source srcset="{{ product.get_image_webp }}" type="image/webp">
+                <img src="{{ product.image.url }}"
+                     class="card-img-top"
+                     loading="lazy"
+                     style="height:200px; object-fit:cover;"
+                     alt="{{ product.name_ru }}">
+            </picture>
+        </a>
+
+        <div class="card-body p-2">
+            <h6 class="card-title text-truncate">
+                {% if request.LANGUAGE_CODE == 'tk' %}
+                    {{ product.name_tk }}
+                {% else %}
+                    {{ product.name_ru }}
+                {% endif %}
+            </h6>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-primary">
+                    {{ product.price }} {{ CURRENCY }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endwith %}
